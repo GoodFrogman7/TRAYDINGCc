@@ -2,20 +2,61 @@
  "schema": 1,
  "book": "challenger_1",
  "started_bar": "2026-11-18T18:00:00+00:00",
- "updated_utc": "2026-11-29T12:12:45+00:00",
+ "updated_utc": "2026-11-30T12:13:06+00:00",
  "engine": {
-  "cash": 10011.133380332829,
-  "equity": 10011.133380332829,
-  "positions": {},
+  "cash": 9958.506331291816,
+  "equity": 9941.838658549417,
+  "positions": {
+   "PF_NEARUSD": {
+    "symbol": "PF_NEARUSD",
+    "side": -1,
+    "qty": 324.1012405431358,
+    "entry_price": 2.9256386883367873,
+    "entry_time": "2026-11-29T22:00:00+00:00",
+    "stop": 3.0799114702496517,
+    "stop0": 3.0799114702496517,
+    "tp": null,
+    "risk_usd": 50.00000000000001,
+    "maker_entry": false,
+    "limit_entry": false,
+    "fees": 0.4741015641354728,
+    "funding": 0.17204292300388008,
+    "bars_held": 14,
+    "last_price": 2.9625,
+    "exit_pending": "",
+    "new": false,
+    "tag": ""
+   },
+   "PF_SOLUSD": {
+    "symbol": "PF_SOLUSD",
+    "side": -1,
+    "qty": 18.727012870763915,
+    "entry_price": 70.70791089551317,
+    "entry_time": "2026-11-29T22:00:00+00:00",
+    "stop": 73.37785085577552,
+    "stop0": 73.37785085577552,
+    "tp": null,
+    "risk_usd": 50.00000000000001,
+    "maker_entry": false,
+    "limit_entry": false,
+    "fees": 0.6620739787025516,
+    "funding": -0.020349458663042587,
+    "bars_held": 14,
+    "last_price": 70.96,
+    "exit_pending": "",
+    "new": false,
+    "tag": ""
+   }
+  },
   "orders": {},
-  "day": 20786,
-  "day_start_equity": 10011.133380332829,
-  "consec_losses": 1,
+  "day": 20787,
+  "day_start_equity": 9967.386166568884,
+  "consec_losses": 2,
   "halted": false,
   "halt_reason": "",
   "halt_day": -1,
-  "last_time": "2026-11-29T11:00:00+00:00",
-  "n_trades": 3
+  "last_time": "2026-11-30T11:00:00+00:00",
+  "n_trades": 4
  },
  "strategy": {
   "module": "desk.strategies.s_cross_weekend_follow_alts",
@@ -31,8 +72,8 @@
   "equity0": 10000.0
  },
  "log_bytes": {
-  "decisions": 3061,
-  "ledger": 1743,
-  "equity": 18623
+  "decisions": 5339,
+  "ledger": 2325,
+  "equity": 20612
  }
 }
