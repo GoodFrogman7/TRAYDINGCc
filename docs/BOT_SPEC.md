@@ -115,7 +115,8 @@ def render(report: dict) -> str
 `prepare`, per symbol: (1) a bar whose OHLC is NaN, `<= 0` or has `high < low` becomes a missing bar; (2) rows
 after `t_last` are dropped; with `g` = hours from the last real bar to `t_last`, `0 < g < delist_after_bars` appends
 `g` missing bars (close forward-filled, open = high = low = close, volume 0, `bar_missing` True, the rest NaN) and
-`g >= delist_after_bars` leaves the frame ending at its last real bar; (3) absent columns other than OHLCV become NaN;
+`g >= delist_after_bars` appends only the first `delist_after_bars - 1` of them and ends the frame there, so the
+symbol's first bar without any bar is always its `delist_after_bars`-th silent one, however late the tick runs; (3) absent columns other than OHLCV become NaN;
 (4) `funding_is_est`, `funding` and the float32 casts exactly as in `download.fit_funding`, with `a`, `k` per symbol
 (else pooled) from `model`, which is `data/manifest.json -> funding_model` when None. `gaps[s] = g` where `g > 0`;
 `bad[s]` = bars rewritten in (1).
@@ -196,7 +197,7 @@ hours from its `last_time` to `T_end` (normally 1; 0 on a repeated tick).
 | Feed serves a still-open bar (it does), clock skew | `asof` floors the clock minus `settle_seconds`, `fetch` drops rows `>= asof`, and the clock is checked against the venue: beyond the limit nothing is processed | `clock_skew` critical |
 | Feed late or frozen | late: wait. Frozen: Guardian halt on every book (orders cancelled, positions closed at the open of the first bar after the freeze began, no entries until the UTC day after the last frozen tick) | `feed_late` warn, `feed_frozen` critical |
 | A required symbol cannot be fetched (held or not) | no book advances; replayed next tick; the frozen rule applies if it lasts | `feed_incomplete` warn, then `feed_frozen` |
-| Symbol stops printing bars while held (the venue serves no candle, or a flat candle with volume 0: `download.build_symbol` ends every frame at the last bar that traded, so both arrive as the same gap; `tests/test_bot_frozen_symbol.py`) | under `delist_after_bars`: missing bars (position kept at its last price, no new entries), the research-data convention. After that the engine closes it as `delisted` and cancels its orders | `bar_missing` warn, `symbol_delisted` warn |
+| Symbol stops printing bars while held (the venue serves no candle, or a flat candle with volume 0: `download.build_symbol` ends every frame at the last bar that traded, so both arrive as the same gap; `tests/test_bot_frozen_symbol.py`) | under `delist_after_bars`: missing bars (position kept at its last price, no new entries), the research-data convention. On the `delist_after_bars`-th silent bar the engine closes it as `delisted` and cancels its orders: the same bar for hourly ticks, daily ticks and one late catch-up tick | `bar_missing` warn, `symbol_delisted` warn |
 | Bad bar (NaN, `<= 0`, high < low) | treated as a missing bar | `bad_bar` warn |
 | Strategy needs columns or symbols the window lacks | the feed always holds BTC, ETH, `extra_symbols` and every symbol in any universe month the window touches; `test_bot_window.py` must pass before a strategy is configured; a `needs` column that is NaN on the newest bar but was present an hour earlier is reported | `inputs_missing` warn |
 | New month absent from `data/universe.json` | bars of that month are not processed; books wait and replay them once the file has the month. No carry-forward: strategies read the same file through `store.tradable_mask` | `universe_stale` critical each tick |
@@ -205,6 +206,30 @@ hours from its `last_time` to `T_end` (normally 1; 0 on a repeated tick).
 | Config changes a book's strategy, params or `equity0` | old book flattened by the engine at the next bar's open and retired; new book starts flat | `strategy_changed` info |
 | Logs growing forever | `decisions_*` and `alerts` rotate at 5 MB; ledger and equity are kept whole (about 0.5 MB per book per year) | - |
 | `state/KILL` or `kill: true` | sticky halt on every book: orders cancelled, positions closed at the next bar's open, no entries; ticks continue so equity and heartbeat stay current. Removing it resumes at once | `killed` warn each tick |
+
+### Known limits of the silent-symbol rules
+Found by the adversarial review of 2026-12-04 (two reviewers tried to break the rules above; no path was found in
+which a position outlives `delist_after_bars` silent bars or an entry is made after the last trade). What is left:
+- **An hour without a trade inside a live history is an ordinary bar.** The venue serves a flat, zero-volume candle
+  for it. While it is the newest candle the bot sees a missing bar (no entry; a resting order is cancelled); once a
+  later trade exists it is an ordinary tradable bar, as in the research data. So an on-time hourly tick can block a
+  signal, or cancel an order, that a later or catch-up tick lets through. It needs a top-10 coin with a silent hour
+  and a signal or resting order on that very bar: the ten December 2026 members had no such hour in 5,200; PF_TONUSD
+  had two in June 2026, three days before its last trade. Not changed here because the only rule that does not
+  depend on later information is "a zero-volume candle is always a missing bar", and that must be changed in the
+  research data and the bot together (see docs/PROTOCOL.md, open items).
+- **A contract silent for `delist_after_bars` hours or more that trades again.** Hourly ticks closed the position
+  as `delisted`; a catch-up tick that runs after trading resumed keeps it. None of seven delisted contracts
+  checked ever resumed; the longest silence before a last trade was 17 hours.
+- **Exits during the silent hours fill at the carried price.** A time stop, a strategy exit, a Guardian halt or the
+  kill switch closes the position at its last traded price with ordinary slippage (the backtest convention for a
+  missing bar); only the `delisted` close itself takes the larger haircut.
+- **Log and alert wording.** A signal blocked on a missing bar is logged as "not in this month's universe". A
+  position opened and closed as `delisted` inside one catch-up tick, in a symbol that has since left the universe,
+  is in the ledger but raises no `symbol_delisted` alert.
+- **Heartbeat `symbols`** counts fetched frames, including context-only contracts that no longer trade.
+- **An empty page from the venue reads as silence.** Seen for a delisted contract only (2 of 8 requests), never for
+  a live one (16 of 16 complete); the client already asks three times before accepting an empty page.
 
 ## Guardian limits (paper mode)
 - Per order, inside the engine: a stop must be attached and on the correct side; stop distance between 0.2% and 25%

@@ -55,6 +55,16 @@ An independent review of the engine and harness ran before any strategy result e
   boundaries reset the Guardian's counters; resting limits fill with no queue penalty (strategies with
   a high share of maker entries deserve extra suspicion).
 
+## Open items for the next research run
+- **Hours without a trade (found 2026-12-04, not yet measured).** `download.build_symbol` ends each symbol at its
+  last traded bar but keeps earlier zero-volume candles as ordinary, tradable bars. Whether a silent hour is
+  tradable therefore depends on whether a trade came later, which is not knowable at the time: a small look-ahead
+  in what the backtests may trade. The rule without hindsight is "a zero-volume candle is a missing bar". Before
+  any new idea is audited: count such bars inside the monthly universes (expected to be rare; wind-downs such as
+  EOS, WAVES, MKR and RNDR are where they cluster), apply the rule in the research data and in `desk/bot/feed.py`
+  together, and re-run the five strategies that passed the gates to see whether any number moves. The holdout
+  stays sealed for this.
+
 ## Selection honesty
 Testing 20+ ideas guarantees some look good by luck. Each survivor reports a bootstrap p-value for "average
 trade > 0" and whether it survives a Holm correction across every idea tested. The HOLDOUT is opened only for

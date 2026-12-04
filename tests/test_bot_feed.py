@@ -199,8 +199,14 @@ def test_prepare_fills_a_short_gap_and_stops_at_a_delisting():
     assert tail[["mark_close", "spot_close", "premium", "funding_actual", "oi", "bid_10k"]].isna().all().all()
     assert not e["bar_missing"].iloc[:-5].any()
     assert tail["funding_is_est"].all() and np.isfinite(tail["funding"]).all()
-    d = data[ALTS[0]]
-    assert d.index[-1] == dead.index[-1] and not d["bar_missing"].any()      # ends at its last real bar
+    d = data[ALTS[0]]                     # delisted ON its 72nd silent bar: 71 missing bars, then the frame ends
+    assert d.index[-1] == dead.index[-1] + 71 * HOUR and len(d) == len(dead) + 71
+    assert d["bar_missing"].iloc[-71:].all() and not d["bar_missing"].iloc[:-71].any()
+    assert (d["close"].iloc[-71:] == dead["close"].iloc[-1]).all()
+    # the frame does not depend on how late the tick is: any t_last from the 72nd silent bar on gives the same
+    for later in (72, 73, 79):
+        again, g, _ = F.prepare({BTC: raw.copy(), ALTS[0]: dead}, i[-1 - 80 + later], 72, MODEL)
+        assert g == {ALTS[0]: later} and again[ALTS[0]].equals(d)
     # one hour short of the limit is still a gap, not a delisting
     data, gaps, _ = F.prepare({BTC: raw.iloc[:-71].copy()}, i[-1], 72, MODEL)
     assert gaps == {BTC: 71} and data[BTC].index[-1] == i[-1]

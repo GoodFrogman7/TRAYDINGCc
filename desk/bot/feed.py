@@ -233,7 +233,10 @@ def _prepare_one(raw: pd.DataFrame, t_last: pd.Timestamp, delist_after_bars: int
     first, last_real = df.index[where[0]], df.index[where[-1]]
     n_bad = int((invalid & ~flagged)[where[0]:].sum())           # bad bars before the first real one are dropped
     gap = int(round((t_last - last_real) / HOUR))
-    end = t_last if gap < delist_after_bars else last_real       # a delisted symbol ends at its last real bar
+    # A symbol is delisted ON its `delist_after_bars`-th silent bar, whenever the tick runs: the silent bars
+    # before that one are missing bars and the frame ends with them. A tick that comes late therefore closes
+    # a position on the same bar as hourly ticks would have, not on the first silent bar.
+    end = min(t_last, last_real + (delist_after_bars - 1) * HOUR)
     idx = pd.date_range(first, end, freq="h", name="time")
     df = df.drop(columns=["bar_missing"], errors="ignore")
     if len(idx) == len(df) - where[0] and real[where[0]:].all():   # the usual case: every hour has a real bar

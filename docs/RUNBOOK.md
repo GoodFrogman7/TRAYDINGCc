@@ -179,9 +179,9 @@ A run is marked failed (red) when it raised a `critical` alert. `warn` and `info
 | `killed` | warn | the kill switch is on | delete `KILL` to resume |
 | `resumed` | info | the kill switch was released; the book may trade again and its halt, if any, was cleared | nothing |
 | `missed_bars` | warn | several hours were processed in one run | nothing |
-| `bar_missing` | warn | a coin had no trade for an hour (Kraken sends no candle, or a flat candle with zero volume; the bot treats both as no bar); its position is kept at the last price, no new entries in it | nothing |
+| `bar_missing` | warn | a coin's newest hour or hours had no trade (Kraken sends no candle, or a flat candle with zero volume; while no later trade exists the bot treats both as no bar); its position is kept at the last traded price, no new entries in it | nothing |
 | `bad_bar` | warn | a bar with impossible or off-market prices was ignored (repeats while the bar is within the history window) | nothing; if it names a coin you hold every hour, look at that coin on Kraken |
-| `symbol_delisted` | warn | a coin had no trade (no candle, or only flat zero-volume candles), or could not be fetched, for 72 hours; positions in it were closed, its orders cancelled | nothing; if the coin is still trading on Kraken, tell a maintainer |
+| `symbol_delisted` | warn | a coin had no trade (no candle, or only flat zero-volume candles), or could not be fetched, for 72 hours; positions in it were closed on the 72nd silent hour, its orders cancelled | nothing; if the coin is still trading on Kraken, tell a maintainer |
 | `inputs_missing` | warn | a data column a strategy needs went empty | watch; while it lasts that strategy cannot signal on that coin |
 | `log_rollback` | warn | an earlier run died midway; its half-written lines were removed and the hour redone | nothing |
 | `lock_stale` | warn | an earlier run died and left its lock | nothing |
