@@ -2,19 +2,19 @@
  "schema": 1,
  "book": "challenger_1",
  "started_bar": "2026-11-18T18:00:00+00:00",
- "updated_utc": "2026-12-03T12:13:39+00:00",
+ "updated_utc": "2026-12-04T12:13:08+00:00",
  "engine": {
   "cash": 9921.144510595363,
   "equity": 9921.144510595363,
   "positions": {},
   "orders": {},
-  "day": 20790,
+  "day": 20791,
   "day_start_equity": 9921.144510595363,
   "consec_losses": 0,
   "halted": false,
   "halt_reason": "",
   "halt_day": 20787,
-  "last_time": "2026-12-03T11:00:00+00:00",
+  "last_time": "2026-12-04T11:00:00+00:00",
   "n_trades": 6
  },
  "strategy": {
@@ -33,6 +33,6 @@
  "log_bytes": {
   "decisions": 6080,
   "ledger": 3517,
-  "equity": 26080
+  "equity": 27856
  }
 }
