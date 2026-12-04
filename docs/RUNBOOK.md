@@ -44,8 +44,9 @@ One run is called a **tick**. It handles the hour that has just closed. In order
    run died half way, its unfinished lines are removed so nothing is ever recorded twice.
 3. **Checks its own clock against Kraken's.** If they disagree by more than 30 seconds, or Kraken's clock
    cannot be read, nothing is processed and no book is touched.
-4. **Fetches the last 125 days of hourly prices** for BTC, ETH, this month's ten tradable coins and anything a
-   book holds. Only finished hours are used. If something needed is missing, the bot waits; the hour is
+4. **Fetches its history window of hourly prices** (`feed.window_bars`: 5,200 hours, about 217 days, in the
+   shipped config; 3,000 hours, 125 days, if the config does not say) for BTC, ETH, this month's ten tradable
+   coins and anything a book holds. Only finished hours are used. If something needed is missing, the bot waits; the hour is
    processed later with exactly the result it would have had on time.
 5. **Checks the prices.** Impossible bars (zero, negative, not a number, high below low) and bars printed far
    away from Kraken's own mark and index prices are treated as "no bar" and reported.
@@ -115,7 +116,8 @@ challengers:
 - `champion: null` (as shipped) means the bot runs, checks the feed and trades nothing.
 - **Before** naming a strategy, add it to the config locally and run
   `python -m pytest tests/test_bot_window.py -q` (needs the research data, `python -m desk.data.download`).
-  It checks that the strategy decides the same on the bot's 125 days of history as on the full history. If it
+  It checks that the strategy decides the same on the bot's history window (`feed.window_bars`) as on the full
+  history. If it
   fails, raise `feed.window_bars` until it passes, or do not use that strategy.
 - **`trend_quiet_grind` needs a longer window.** Checked on 2026-11-18 for all 18 strategies in
   `desk/strategies` (`PYTHONPATH=.:tests python research/builder/probe_window_all.py 3000 5000`): 17 decide
@@ -125,7 +127,7 @@ challengers:
   ```yaml
   feed: {window_bars: 5000}
   ```
-  (verified: same decisions as on the full history, and a live run then takes about 22 seconds instead of
+  or more; the shipped `config/bot.yaml` uses 5200 (verified for 5000: same decisions as on the full history, and a live run then takes about 22 seconds instead of
   12). A strategy added later must be checked the same way. When a book starts and its strategy shows no
   signal anywhere in its history, the bot warns with `strategy_silent`; in a falling market this strategy
   can raise that warning even with the right window, because only its last two weeks can signal.
@@ -177,9 +179,9 @@ A run is marked failed (red) when it raised a `critical` alert. `warn` and `info
 | `killed` | warn | the kill switch is on | delete `KILL` to resume |
 | `resumed` | info | the kill switch was released; the book may trade again and its halt, if any, was cleared | nothing |
 | `missed_bars` | warn | several hours were processed in one run | nothing |
-| `bar_missing` | warn | a coin printed no bar for an hour; its position is kept at the last price, no new entries in it | nothing |
-| `bad_bar` | warn | a bar with impossible or off-market prices was ignored (repeats while the bar is within the 125 days) | nothing; if it names a coin you hold every hour, look at that coin on Kraken |
-| `symbol_delisted` | warn | a coin printed no bar, or could not be fetched, for 72 hours; positions in it were closed, its orders cancelled | nothing; if the coin is still trading on Kraken, tell a maintainer |
+| `bar_missing` | warn | a coin had no trade for an hour (Kraken sends no candle, or a flat candle with zero volume; the bot treats both as no bar); its position is kept at the last price, no new entries in it | nothing |
+| `bad_bar` | warn | a bar with impossible or off-market prices was ignored (repeats while the bar is within the history window) | nothing; if it names a coin you hold every hour, look at that coin on Kraken |
+| `symbol_delisted` | warn | a coin had no trade (no candle, or only flat zero-volume candles), or could not be fetched, for 72 hours; positions in it were closed, its orders cancelled | nothing; if the coin is still trading on Kraken, tell a maintainer |
 | `inputs_missing` | warn | a data column a strategy needs went empty | watch; while it lasts that strategy cannot signal on that coin |
 | `log_rollback` | warn | an earlier run died midway; its half-written lines were removed and the hour redone | nothing |
 | `lock_stale` | warn | an earlier run died and left its lock | nothing |
