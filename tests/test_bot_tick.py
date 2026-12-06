@@ -641,14 +641,16 @@ def test_null_champion_with_a_challenger(world):
 
 
 def test_the_shipped_config_ticks_cleanly_with_no_champion(world):
-    # The shipped config has no champion and a two-strategy watch list (2026-11-18). In this small fake
-    # world the champion book must be empty and the tick must finish without an error.
+    # The shipped config has no champion and a one-strategy watch list (2026-12-06; two before that). In this
+    # small fake world the champion book and the unused second slot must be empty and the tick must finish
+    # without an error.
     from pathlib import Path
     shipped = Path(__file__).resolve().parents[1] / "config" / "bot.yaml"
     world.source.now = world.bar(K0) + HOUR + pd.Timedelta(minutes=7)
     hb = paper.tick(shipped, world.state, now=world.source.now, source=world.source)
     assert hb["error"] in (None, "") and hb["books"]["champion"]["status"] == "empty"
-    assert {b["status"] for k, b in hb["books"].items() if k != "champion"} <= {"ok", "idle", "waiting"}
+    assert hb["books"]["challenger_1"]["status"] in {"ok", "idle", "waiting"}
+    assert hb["books"]["challenger_2"]["status"] == "empty"
 
 
 # -------------------------------------------------------- month without universe

@@ -16,10 +16,14 @@ that document was written, the list at the top of `desk/bot/paper.py` says how.
 | Try a strategy on the side | Add it under `challengers:` (at most two) |
 | Understand a red (failed) run | Find its code in "Alerts and what to do" |
 
-## Where it stands (2026-11-18)
+## Where it stands (2026-12-06)
 - **No champion.** Nothing earned it: see `research/results/leaderboard.md`. The champion book is empty.
-- **Two watch-list strategies** trade on paper in shadow books (`challenger_1`, `challenger_2`). They passed
-  the audit's gates but could not be told apart from luck, so they are being watched, not trusted.
+- **One watch-list strategy** trades on paper in a shadow book (`challenger_1`, `cross_weekend_follow_alts`).
+  It passed the audit's gates but could not be told apart from luck, so it is being watched, not trusted.
+- `trend_quiet_grind` ran in `challenger_2` from 2026-11-18 to 2026-12-06 and made no paper trade. The weekly
+  review of 2026-12-06 took it off the watch list: the warning sign on its card was already on when the
+  backtest ended, and it is long only. Its book is in `paper_state/archive/`. It may come back only through a
+  new audit. The second slot is empty.
 - Until the hourly GitHub job is switched on, the books live in `paper_state/` on the working branch and are
   brought up to date once a day (`python -m desk.bot.paper tick --state paper_state`). The bot replays every
   hour it missed, so the result is the same as hourly runs. The first hourly GitHub run copies `paper_state/`

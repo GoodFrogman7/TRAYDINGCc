@@ -42,13 +42,14 @@ def test_minimal_config_gets_every_default(tmp_path):
 
 
 def test_shipped_config_is_paper_with_no_champion_and_the_watch_list():
-    # 2026-11-18: no strategy earned champion; two refuted finalists trade as paper-only shadow books.
+    # 2026-11-18: no strategy earned champion; two refuted finalists traded as paper-only shadow books.
+    # 2026-12-06: trend_quiet_grind was taken off the watch list (its own warning sign was already on).
     cfg = C.load_config(ROOT / "config" / "bot.yaml")
     assert cfg.kill is False
     assert cfg.books["champion"] is None
-    assert tuple(b.module for k, b in cfg.books.items() if k != "champion" and b is not None) == ("desk.strategies.s_cross_weekend_follow_alts", "desk.strategies.s_trend_quiet_grind")
+    assert tuple(b.module for k, b in cfg.books.items() if k != "champion" and b is not None) == ("desk.strategies.s_cross_weekend_follow_alts",)
     assert cfg.risk == Risk()
-    assert cfg.window_bars == 5200          # trend_quiet_grind gives no signal on less than about 4660 bars
+    assert cfg.window_bars == 5200          # unchanged, so the remaining book keeps the history window it started with
 
 
 def test_books_and_strategy_loading(tmp_path):
