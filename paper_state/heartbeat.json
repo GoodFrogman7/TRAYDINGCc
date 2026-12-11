@@ -1,24 +1,24 @@
 {
  "schema": 1,
- "tick_utc": "2026-12-06T12:28:13+00:00",
+ "tick_utc": "2026-12-11T12:13:16+00:00",
  "ok": true,
  "mode": "paper",
  "killed": false,
- "seconds": 22.892,
+ "seconds": 25.152,
  "error": null,
  "feed": {
   "usable": true,
   "frozen": false,
-  "feed_time": "2026-12-06T11:00:00+00:00",
-  "age_minutes": 28.220514783333332,
+  "feed_time": "2026-12-11T11:00:00+00:00",
+  "age_minutes": 13.267426633333335,
   "symbols": 16,
   "failed": [],
   "unusable_since": null,
   "failing_since": {}
  },
  "alerts": {
-  "info": 1,
-  "warn": 0,
+  "info": 0,
+  "warn": 1,
   "critical": 0
  },
  "books": {
@@ -37,11 +37,11 @@
   },
   "challenger_1": {
    "strategy": "cross_weekend_follow_alts",
-   "status": "idle",
-   "detail": "nothing new",
-   "last_bar": "2026-12-06T11:00:00+00:00",
+   "status": "ok",
+   "detail": "processed 120 bar(s)",
+   "last_bar": "2026-12-11T11:00:00+00:00",
    "lag_bars": 0,
-   "equity": 9921.144510595363,
+   "equity": 9949.140611322779,
    "day_pnl": 0.0,
    "positions": 0,
    "orders": 0,
