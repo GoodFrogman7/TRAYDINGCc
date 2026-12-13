@@ -696,6 +696,35 @@ def test_the_report_says_when_the_backtest_used_other_parameters_than_the_book(w
     assert R.render(rep).count("Same strategy in the backtest") == 2
 
 
+def test_the_report_shows_the_fixed_result_for_the_books_own_parameters_when_the_audit_stored_it(world):
+    world.write_config(challengers=[{"strategy": DON, "params": {**PARAMS, "n": 12}}])
+    world.tick(world.bar(K0))
+    results = world.root / "results"
+    results.mkdir()
+    audited = {**DONCHIAN.params, **PARAMS}
+    doc = {"default_params": audited, "wf_validation": {"years": 1.0, "total_return": 0.1, "n_trades": 10},
+           "default_validation": {"years": 2.0, "total_return": 0.05, "n_trades": 8},
+           "neighbourhood": {"by_cell": [{"params": {"n": 24}, "ret": 0.05, "trades": 8},
+                                         {"params": {"n": 12}, "ret": 0.2, "trades": 40}]}}
+    (results / "ref_donchian.json").write_text(json.dumps(doc))
+    rep = R.build_report(world.state, now=world.bar(K0 + 2), results_dir=results)
+    cell = rep["books"]["challenger_1"]["backtest"]["exact_cell"]
+    assert cell == {"total_return": 0.2, "trades": 40, "years": 2.0, "trades_per_day": 40 / (2.0 * 365.25)}
+    text = R.render(rep)
+    assert text.count("This book's own parameters, held fixed over the backtest window (2.0 years): return +20.00%, "
+                      "40 trades") == 1                       # only for the book whose parameters differ
+    assert text.count("A paper record this short cannot confirm or refute it.") == 2
+    doc["neighbourhood"]["by_cell"].pop()                     # the audit never ran this book's parameters
+    (results / "ref_donchian.json").write_text(json.dumps(doc))
+    rep = R.build_report(world.state, now=world.bar(K0 + 2), results_dir=results)
+    assert rep["books"]["challenger_1"]["backtest"]["exact_cell"] is None
+    assert "This book's own parameters" not in R.render(rep)
+    del doc["neighbourhood"]                                  # an older results file without the grid
+    (results / "ref_donchian.json").write_text(json.dumps(doc))
+    assert R.build_report(world.state, now=world.bar(K0 + 2), results_dir=results)["books"]["challenger_1"][
+        "backtest"]["exact_cell"] is None
+
+
 # ---------------------------------------------------------------------- silent strategy
 def test_a_new_book_whose_strategy_never_signals_in_the_window_is_reported_once(world, monkeypatch):
     from desk.strategies.base import Strategy, blank_intents

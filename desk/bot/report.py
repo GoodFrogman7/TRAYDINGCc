@@ -21,6 +21,7 @@ from .guardian import to_jsonable
 from .paper import STATE
 
 BACKTEST_WINDOWS = ("wf_validation", "default_validation")     # first one present in the results file is shown
+SHORT_RECORD = 100          # paper trades below which the report says the record cannot confirm or refute a backtest
 
 
 def _load_book(state_dir: Path, name: str):
@@ -98,6 +99,23 @@ def promotion(state_dir=STATE, days: int = 7, now=None) -> dict:
     return out
 
 
+def _exact_cell(doc: dict, params: dict) -> dict | None:
+    """The audit's fixed-parameter result for exactly this book's parameters, if the results file holds it.
+
+    `neighbourhood.by_cell` lists every grid cell run with fixed parameters over the validation window; a cell
+    names only the grid's parameters, the others stay at the audit's defaults. Only return and trade count are
+    stored per cell."""
+    try:
+        default, years = doc["default_params"], float(doc["default_validation"]["years"])
+        for cell in doc["neighbourhood"]["by_cell"]:
+            if {**default, **cell["params"]} == params and years > 0:
+                return {"total_return": float(cell["ret"]), "trades": int(cell["trades"]), "years": years,
+                        "trades_per_day": int(cell["trades"]) / (years * 365.25)}
+    except (KeyError, TypeError, ValueError):
+        pass
+    return None
+
+
 def _backtest(results_dir: Path, fp: dict) -> dict | None:
     """The audit's out-of-sample numbers for this strategy, from research/results/<strategy>.json."""
     for stem in (fp["name"], fp["module"].rsplit(".", 1)[-1]):
@@ -113,6 +131,7 @@ def _backtest(results_dir: Path, fp: dict) -> dict | None:
                 audited = doc.get("default_params")       # what the audit ran; None if the file does not say
                 return {"file": str(path), "window": window, "years": w["years"],
                         "same_params": audited == fp["params"] if isinstance(audited, dict) else None,
+                        "exact_cell": _exact_cell(doc, fp["params"]),
                         "total_return": w.get("total_return"), "trades": w.get("n_trades"),
                         "return_per_day": (w.get("total_return") or 0.0) / days,
                         "trades_per_day": (w.get("n_trades") or 0) / days,
@@ -248,8 +267,14 @@ def _book_text(name: str, b: dict | None, hours: int) -> list[str]:
         out.append(f"- {label} ({bt['window']}, {bt['years']} years): return "
                    f"{_pct(bt['total_return'])} ({_pct(bt['return_per_day'], 3)} per day), {bt['trades']} trades "
                    f"({bt['trades_per_day']:.2f} per day), win rate {_pct(bt['win_rate'], 0).lstrip('+')}, "
-                   f"average {_r(bt['avg_r'])}, worst drawdown {_pct(bt['max_dd'])}. "
-                   f"A few days of paper trading cannot confirm or refute this yet.")
+                   f"average {_r(bt['avg_r'])}, worst drawdown {_pct(bt['max_dd'])}."
+                   + (" A paper record this short cannot confirm or refute it." if p["trades"] < SHORT_RECORD else ""))
+        cell = bt.get("exact_cell")
+        if cell and bt.get("same_params") is False:
+            out.append(f"- This book's own parameters, held fixed over the backtest window ({cell['years']} years): "
+                       f"return {_pct(cell['total_return'])}, {cell['trades']} trades "
+                       f"({cell['trades_per_day']:.2f} per day). Win rate, average R and drawdown were not stored "
+                       f"for this parameter set.")
     else:
         out.append(f"- No backtest file for {b['strategy']} in research/results: nothing to compare against.")
     return out + [""]

@@ -8,7 +8,7 @@ that document was written, the list at the top of `desk/bot/paper.py` says how.
 ## The short version
 | I want to | Do this |
 |---|---|
-| See how it is doing | Open `report.md` on the `bot-state` branch (rewritten every hour) |
+| See how it is doing | Open `report.md` on the `bot-state` branch (rewritten every hour). That branch exists only once the hourly GitHub job runs; until then: `python -m desk.bot.report --state paper_state` |
 | Know if it is alive | `python -m desk.bot.paper status` prints HEALTHY or NOT HEALTHY, why, and what is trading |
 | Stop everything | Put a file named `KILL` next to the bot's files (see "Pausing the bot") |
 | Start again | Delete `KILL` (and make sure `kill: false` in `config/bot.yaml`) |
@@ -16,7 +16,7 @@ that document was written, the list at the top of `desk/bot/paper.py` says how.
 | Try a strategy on the side | Add it under `challengers:` (at most two) |
 | Understand a red (failed) run | Find its code in "Alerts and what to do" |
 
-## Where it stands (2026-12-06)
+## Where it stands (2026-12-13)
 - **No champion.** Nothing earned it: see `research/results/leaderboard.md`. The champion book is empty.
 - **One watch-list strategy** trades on paper in a shadow book (`challenger_1`, `cross_weekend_follow_alts`).
   It passed the audit's gates but could not be told apart from luck, so it is being watched, not trusted.
@@ -24,6 +24,12 @@ that document was written, the list at the top of `desk/bot/paper.py` says how.
   review of 2026-12-06 took it off the watch list: the warning sign on its card was already on when the
   backtest ended, and it is long only. Its book is in `paper_state/archive/`. It may come back only through a
   new audit. The second slot is empty.
+- The remaining book has written exit rules: see "Exit rules for the watch-list book" below. Paper trading can
+  take this strategy off the list; it cannot make it champion (same section).
+- The daily tick did not run on 2026-12-07 to 2026-12-10 (the session that runs it could not start). The tick of
+  2026-12-11 replayed the 120 missed hours; the trade of 2026-12-06 was therefore written to the ledger four
+  days after it closed. An independent re-run of those hours as one tick, five daily ticks and 120 hourly
+  ticks gave identical books.
 - Until the hourly GitHub job is switched on, the books live in `paper_state/` on the working branch and are
   brought up to date once a day (`python -m desk.bot.paper tick --state paper_state`). The bot replays every
   hour it missed, so the result is the same as hourly runs. The first hourly GitHub run copies `paper_state/`
@@ -145,7 +151,11 @@ challengers:
   if it is now first in the list; that is harmless.
 - **Promotion.** `report.md` ends with a promotion check: a challenger is READY after at least 7 winning
   days, a positive result since it started, and a better result than the champion over the same days.
-  Nothing happens automatically. To promote, move the challenger's entry to `champion:`. The old champion
+  Nothing happens automatically. **A READY flag on a watch-list strategy is not a promotion.** The audit
+  refuted it, and seven winning days of a strategy that trades once a week cannot overturn that: the desk
+  reports the flag to the owner with its recommendation (a new audit first) and changes nothing until the
+  owner answers. With no champion the comparison figure is 0, so any positive result passes that part of the
+  check. To promote, move the challenger's entry to `champion:`. The old champion
   book is closed and archived, the promoted strategy starts a new champion book flat (its shadow record
   stays in `archive/`), and the other challenger carries on untouched.
 - The limits under `guardian:`, `risk_per_trade`, `stale_feed_minutes` and `max_clock_skew_seconds` may be
@@ -167,6 +177,51 @@ challengers:
 GitHub started that run and however long the bot had not been started before. A later run confirms it: if
 a run at least 20 minutes after the first failure fails too and the prices are by then more than 90 minutes
 old, the feed is frozen.
+
+## Exit rules for the watch-list book
+Set at the weekly review of 2026-12-06, written down and made exact on 2026-12-13. They apply to
+`challenger_1` = `cross_weekend_follow_alts` {look: 48, thr: 0.0, stop_atr: 4.0, n_alt: 3}. The thresholds
+(20 trades, +30 basis points, $9,513) are those of 2026-12-06. One thing was tightened on 2026-12-13 and is
+marked below.
+
+**Where to read them.** `ledger_challenger_1.jsonl` and `equity_challenger_1.csv` in `paper_state/` on the
+working branch; once the hourly job runs, the same two files on the `bot-state` branch and nowhere else.
+Counting starts at the book's first bar, 2026-11-18T18:00Z. If the book is restarted or archived for any
+reason, its archived ledger lines and equity rows stay in the count: a restart resets neither rule.
+
+**Rule A: twenty trades.**
+- A trade is one ledger line (one coin, one entry, one exit, whatever closed it).
+- First check: the first weekly review at which the ledger holds 20 or more lines. After that, every weekly
+  review. Each check uses the last 20 lines of the ledger.
+- For each line: 10,000 x `pnl_gross` / (`qty` x `entry_price`). `pnl_gross` is after the simulator's slippage
+  and before fees and funding, which is what the strategy card calls gross. Take the plain mean, every trade
+  weighted equally.
+- **Drop the book if that mean is below +30.0 basis points.**
+- Record the diagnosis with it. For each distinct entry Sunday among those lines, w = PF_XBTUSD close of the
+  Sunday 21:00 UTC bar / close of the Friday 21:00 UTC bar - 1, and m = PF_XBTUSD open of the Monday 22:00 UTC
+  bar / open of the Sunday 22:00 UTC bar - 1 (Kraken Futures hourly trade candles, bar open times). The BTC
+  leg is the mean of sign(w) x m over those Sundays. BTC leg above zero: "the alts stopped following BTC".
+  BTC leg zero or below: "BTC itself did not follow its weekend move".
+- *Tightened on 2026-12-13.* The rule of 2026-12-06 dropped the book only "while BTC's own Monday move still
+  follows its weekend sign". Read literally, a book whose alts lost AND whose premise failed (BTC not
+  following) would have stayed for ever. Both cases now drop it; the BTC leg only names the reason.
+
+**Rule B: the floor.** Drop the book at the first daily tick or review that finds any row of the equity file
+with equity below 9,513.00. The file is marked to market at each hourly close, so open positions count.
+$9,513 is $10,000 less 4.87%, the worst drawdown of the walk-forward backtest. It is a fixed floor measured
+from the start, not a drawdown from the book's own peak (the report's "worst drawdown" figure is peak-based
+and can pass 4.87% before this rule fires).
+
+**Drop means:** at that review, remove the entry from `challengers` in `config/bot.yaml`, let the bot close and
+archive the book, and re-admit the strategy only through a new audit.
+
+**What these rules are not.** They are tripwires, not tests. Measured on the stored backtest trades
+(2026-12-13): one trade's gross result has a standard deviation of about 471 basis points around a mean of
++37, so a 20-trade mean falls under +30 about 47% of the time even if the backtest's edge is real (estimate,
+normal approximation). And one signal a week would need roughly 85 to 160 weekends (1.6 to 3 years) before
+its profit could be told from zero at the 5% level (estimate from $12 to $16 a weekend with a standard
+deviation of $92). So paper trading can only remove this strategy from the list. Nothing it does on paper
+makes it champion: that takes a new audit under `docs/PROTOCOL.md`, open items first.
 
 ## Alerts and what to do
 A run is marked failed (red) when it raised a `critical` alert. `warn` and `info` never fail a run.

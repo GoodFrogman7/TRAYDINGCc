@@ -11,7 +11,7 @@ account: {equity0: 10000, risk_per_trade: 0.005}        # per book
 #   champion: {strategy: desk.strategies.s_name, params: {n: 96}}
 champion: null
 # 2026-11-18: no strategy earned champion. Of 40 ideas drafted and 18 audited, 5 passed every gate on unseen
-# data, none was distinguishable from luck, and the three best were refuted by independent skeptics
+# data, none was distinguishable from luck, and three of the top four were refuted by independent skeptics
 # (research/results/leaderboard.md). The book stays flat until one does.
 
 # Up to two shadow books (challenger_1, challenger_2), same shape as champion.
@@ -26,6 +26,8 @@ challengers:
 # the last 30 trades) was already on when the backtest ended (6 winners in 30, 20%), and it is long only, so it
 # cannot trade a falling market. Its book is in paper_state/archive/. It comes back only through a new audit,
 # never on a view of the market. The second slot stays empty until research produces a candidate.
+# The remaining book has two written exit rules (20 trades under +30 basis points; equity under $9,513):
+# docs/RUNBOOK.md, "Exit rules for the watch-list book". Paper results can remove it, never promote it.
 
 guardian:
   daily_loss_limit: 0.03       # stop for the day at -3%
