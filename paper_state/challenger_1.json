@@ -2,81 +2,20 @@
  "schema": 1,
  "book": "challenger_1",
  "started_bar": "2026-11-18T18:00:00+00:00",
- "updated_utc": "2026-12-14T12:14:30+00:00",
+ "updated_utc": "2026-12-15T12:12:58+00:00",
  "engine": {
-  "cash": 9946.222547922289,
-  "equity": 9917.974389614685,
-  "positions": {
-   "PF_HYPEUSD": {
-    "symbol": "PF_HYPEUSD",
-    "side": 1,
-    "qty": 21.766376580095823,
-    "entry_price": 61.594220893113494,
-    "entry_time": "2026-12-13T22:00:00+00:00",
-    "stop": 59.29709992692924,
-    "stop0": 59.29709992692924,
-    "tp": null,
-    "risk_usd": 50.0,
-    "maker_entry": false,
-    "limit_entry": false,
-    "fees": 0.6703415035585572,
-    "funding": 0.6137705635610936,
-    "bars_held": 14,
-    "last_price": 61.934,
-    "exit_pending": "",
-    "new": false,
-    "tag": ""
-   },
-   "PF_SOLUSD": {
-    "symbol": "PF_SOLUSD",
-    "side": 1,
-    "qty": 27.721277939238274,
-    "entry_price": 57.732193281637244,
-    "entry_time": "2026-12-13T22:00:00+00:00",
-    "stop": 55.92852463008395,
-    "stop0": 55.92852463008395,
-    "tp": null,
-    "risk_usd": 50.0,
-    "maker_entry": false,
-    "limit_entry": false,
-    "fees": 0.8002050880010453,
-    "funding": 0.08987077835544895,
-    "bars_held": 14,
-    "last_price": 57.18,
-    "exit_pending": "",
-    "new": false,
-    "tag": ""
-   },
-   "PF_ZECUSD": {
-    "symbol": "PF_ZECUSD",
-    "side": 1,
-    "qty": 1.367375010783519,
-    "entry_price": 725.6025950857075,
-    "entry_time": "2026-12-13T22:00:00+00:00",
-    "stop": 689.0361816251094,
-    "stop0": 689.0361816251094,
-    "tp": null,
-    "risk_usd": 50.0,
-    "maker_entry": false,
-    "limit_entry": false,
-    "fees": 0.4960854281399344,
-    "funding": 0.2477900388749415,
-    "bars_held": 14,
-    "last_price": 710.73,
-    "exit_pending": "",
-    "new": false,
-    "tag": ""
-   }
-  },
+  "cash": 9846.6646313579,
+  "equity": 9846.6646313579,
+  "positions": {},
   "orders": {},
-  "day": 20801,
-  "day_start_equity": 9931.81732355822,
+  "day": 20802,
+  "day_start_equity": 9846.6646313579,
   "consec_losses": 0,
   "halted": false,
   "halt_reason": "",
   "halt_day": 20787,
-  "last_time": "2026-12-14T11:00:00+00:00",
-  "n_trades": 7
+  "last_time": "2026-12-15T11:00:00+00:00",
+  "n_trades": 10
  },
  "strategy": {
   "module": "desk.strategies.s_cross_weekend_follow_alts",
@@ -92,8 +31,8 @@
   "equity0": 10000.0
  },
  "log_bytes": {
-  "decisions": 9023,
-  "ledger": 4099,
-  "equity": 46157
+  "decisions": 9796,
+  "ledger": 5841,
+  "equity": 48049
  }
 }
