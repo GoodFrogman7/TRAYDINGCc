@@ -64,6 +64,25 @@ An independent review of the engine and harness ran before any strategy result e
   EOS, WAVES, MKR and RNDR are where they cluster), apply the rule in the research data and in `desk/bot/feed.py`
   together, and re-run the five strategies that passed the gates to see whether any number moves. The holdout
   stays sealed for this.
+- **What triggers a stop (found 2026-12-20, not yet measured).** The engine triggers a stop when the hour's
+  last-trade high or low reaches it and fills at the stop price moved by slippage, or at the open on a gap
+  (`desk/engine/core.py`, the `hit` test in the position loop). The ATR that sizes every stop is built from the
+  same highs and lows. The feed's screen (`desk/bot/feed.py`, `_off_market`) compares only opens and closes
+  with mark and index, at 25%, so a spike inside the hour passes, and so would a close up to 25% off market.
+  Example: PF_XBTUSD, bar opening 2026-12-19T01:00Z, trade high 54,800 against a mark high of 47,260.58 and a
+  Coinbase high of 47,240.18 (fetched 2026-12-20T12:15:59Z). The one-minute candle of 01:29Z carries 1,124 BTC,
+  about half the hour's volume, and Coinbase rose about 1.4% inside the same minute, so this was probably a
+  real sweep of the order book and not a data error (inferred from candles; individual trades not seen). It
+  changed nothing in the paper book, which reads only BTC closes. No paper stop-out so far was caused by a
+  spike: see the mark cross-check in the weekly review. Before any new idea is audited, decide the convention
+  on venue grounds, before looking at how any backtest moves: which signal triggers a stop (last trade as now,
+  or mark; Kraken's own description of its trigger signals has not been read, the host is not reachable from
+  the research container), and what the fill is inside a spike. Then count such bars in the research data,
+  apply the convention to engine, feed and ATR together, and re-run the five gate-passers. Expected direction
+  (a prediction, not measured): all five enter at market and leave by stop, time or signal, so spikes can only
+  add stop-outs and widen ATR; a false pass is unlikely, a false fail is possible. Until then the sentence
+  "the engine never fills at a high or a low" in `_off_market` and in `tests/test_bot_ship.py` stays: it is
+  true of fills and silent about triggers. The holdout stays sealed for this.
 
 ## Selection honesty
 Testing 20+ ideas guarantees some look good by luck. Each survivor reports a bootstrap p-value for "average

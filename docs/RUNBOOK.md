@@ -9,14 +9,20 @@ that document was written, the list at the top of `desk/bot/paper.py` says how.
 | I want to | Do this |
 |---|---|
 | See how it is doing | Open `report.md` on the `bot-state` branch (rewritten every hour). That branch exists only once the hourly GitHub job runs; until then: `python -m desk.bot.report --state paper_state` |
-| Know if it is alive | `python -m desk.bot.paper status` prints HEALTHY or NOT HEALTHY, why, and what is trading |
+| Know if it is alive | `python -m desk.bot.paper status --state paper_state` prints HEALTHY or NOT HEALTHY, why, and what is trading (until the hourly job runs the books are in `paper_state/`; without `--state paper_state` the command reads the empty `state/` folder and prints NOT HEALTHY) |
 | Stop everything | Put a file named `KILL` next to the bot's files (see "Pausing the bot") |
 | Start again | Delete `KILL` (and make sure `kill: false` in `config/bot.yaml`) |
 | Choose or change the strategy | Edit `champion:` in `config/bot.yaml` and commit |
 | Try a strategy on the side | Add it under `challengers:` (at most two) |
 | Understand a red (failed) run | Find its code in "Alerts and what to do" |
 
-## Where it stands (2026-12-13)
+## Where it stands (2026-12-20)
+- **Paper record** as of the tick of 2026-12-20T12:13Z, before the entry of 2026-12-20T22:00Z: four weekend
+  signals, 10 trades, 3 winners, equity $9,846.66 from $10,000. Rule A is not due (10 of 20 ledger lines; the
+  earliest first check is the weekly review of 2027-01-17). Rule B is not breached (lowest hourly row
+  $9,846.66 against the $9,513 floor). The book has not yet traded XRP, the coin that made 31 of the 94
+  like-for-like backtest trades and $702 of their $749 net profit (XRP is fourth in December's list; the book
+  trades the first three after BTC and ETH).
 - **No champion.** Nothing earned it: see `research/results/leaderboard.md`. The champion book is empty.
 - **One watch-list strategy** trades on paper in a shadow book (`challenger_1`, `cross_weekend_follow_alts`).
   It passed the audit's gates but could not be told apart from luck, so it is being watched, not trusted.
@@ -58,8 +64,10 @@ One run is called a **tick**. It handles the hour that has just closed. In order
    shipped config; 3,000 hours, 125 days, if the config does not say) for BTC, ETH, this month's ten tradable
    coins and anything a book holds. Only finished hours are used. If something needed is missing, the bot waits; the hour is
    processed later with exactly the result it would have had on time.
-5. **Checks the prices.** Impossible bars (zero, negative, not a number, high below low) and bars printed far
-   away from Kraken's own mark and index prices are treated as "no bar" and reported.
+5. **Checks the prices.** Impossible bars (zero, negative, not a number, high below low) and bars whose
+   opening or closing price is more than 25% away from both Kraken's mark price and its index price are
+   treated as "no bar" and reported. Highs and lows are not compared with anything, so a short spike inside
+   the hour passes this check (see "Known differences from live trading" at the end).
 6. **For each book:** the strategy decides, the Guardian checks every order (a stop must be attached, size
    and total exposure are capped, only this month's ten coins), and the same simulator the backtests use
    fills orders against the real bar, with fees, slippage and funding. Every decision is written down with
@@ -90,9 +98,11 @@ challengers are shadow accounts for comparison.
 
 Commands (run from the repository folder):
 ```bash
-python -m desk.bot.paper status               # HEALTHY / NOT HEALTHY, why, what is trading
-python -m desk.bot.report --hours 24          # the daily report (168 = weekly)
+python -m desk.bot.paper status --state paper_state        # HEALTHY / NOT HEALTHY, why, what is trading
+python -m desk.bot.report --state paper_state --hours 24   # the daily report (168 = weekly)
 ```
+`--state paper_state` is where the books live until the hourly job runs. Without it both commands read the
+`state/` folder, which is empty on the working branch, and `status` prints NOT HEALTHY.
 `status` says NOT HEALTHY when the last run raised something critical, when the last run is more than two
 hours old, or when the bot has never yet received usable prices. HEALTHY does not mean "trading": read the
 `Trading:` line under it (for example `nothing: no champion strategy is configured`, or
@@ -102,6 +112,8 @@ hours old, or when the bot has never yet received usable prices. HEALTHY does no
 - **On:** create a file named `KILL` next to the bot's files. In the cloud: open the `bot-state` branch on the
   GitHub website, "Add file" -> "Create new file", name it `KILL`, type any word in it, commit. On your own
   machine: create `state/KILL`. The name may be in any letter case and may end in `.txt`.
+  Until the hourly job runs, the books are in `paper_state/` on the working branch: the file is
+  `paper_state/KILL` there, and it acts at the next daily tick, not within the hour.
   The other way is `kill: true` in `config/bot.yaml`; the file is safer because a typo in the config stops
   the config from loading at all.
 - **What happens on the next run:** every waiting order is cancelled, every position is sold at the opening
@@ -188,6 +200,11 @@ marked below.
 working branch; once the hourly job runs, the same two files on the `bot-state` branch and nowhere else.
 Counting starts at the book's first bar, 2026-11-18T18:00Z. If the book is restarted or archived for any
 reason, its archived ledger lines and equity rows stay in the count: a restart resets neither rule.
+The bot's own report does not show these rules. `python research/builder/check_exit_rules.py` prints both
+from those two files and changes nothing (it does not read archived copies; it says so if any exist). It
+also prints the BTC leg, the weekend signal recomputed on mark closes, and whether Kraken's mark price
+crossed each stop that was hit. A stop that only the last-trade price reached still counts in Rule A as
+booked; the review flags it.
 
 **Rule A: twenty trades.**
 - A trade is one ledger line (one coin, one entry, one exit, whatever closed it).
@@ -218,7 +235,11 @@ archive the book, and re-admit the strategy only through a new audit.
 **What these rules are not.** They are tripwires, not tests. Measured on the stored backtest trades
 (2026-12-13): one trade's gross result has a standard deviation of about 471 basis points around a mean of
 +37, so a 20-trade mean falls under +30 about 47% of the time even if the backtest's edge is real (estimate,
-normal approximation). And one signal a week would need roughly 85 to 160 weekends (1.6 to 3 years) before
+normal approximation; this is the figure for twenty fresh trades, before any paper trade). As of the tick of
+2026-12-20T12:13Z the first ten lines sum to -1,092.7 basis points. Resampling whole Sundays from the 94
+like-for-like backtest trades, the first check passes about 1 time in 4 if that backtest repeats and about 1
+time in 6 with no edge at all (estimates). The first check will therefore say little either way; a drop
+still means drop. And one signal a week would need roughly 85 to 160 weekends (1.6 to 3 years) before
 its profit could be told from zero at the 5% level (estimate from $12 to $16 a weekend with a standard
 deviation of $92). So paper trading can only remove this strategy from the list. Nothing it does on paper
 makes it champion: that takes a new audit under `docs/PROTOCOL.md`, open items first.
@@ -239,7 +260,7 @@ A run is marked failed (red) when it raised a `critical` alert. `warn` and `info
 | `resumed` | info | the kill switch was released; the book may trade again and its halt, if any, was cleared | nothing |
 | `missed_bars` | warn | several hours were processed in one run | nothing |
 | `bar_missing` | warn | a coin's newest hour or hours had no trade (Kraken sends no candle, or a flat candle with zero volume; while no later trade exists the bot treats both as no bar); its position is kept at the last traded price, no new entries in it | nothing |
-| `bad_bar` | warn | a bar with impossible or off-market prices was ignored (repeats while the bar is within the history window) | nothing; if it names a coin you hold every hour, look at that coin on Kraken |
+| `bad_bar` | warn | a bar with impossible prices, or with an opening or closing price more than 25% away from both Kraken's mark and index prices, was ignored (repeats while the bar is within the history window). Highs and lows are not checked, so a spike inside the hour raises nothing | nothing; if it names a coin you hold every hour, look at that coin on Kraken |
 | `symbol_delisted` | warn | a coin had no trade (no candle, or only flat zero-volume candles), or could not be fetched, for 72 hours; positions in it were closed on the 72nd silent hour, its orders cancelled | nothing; if the coin is still trading on Kraken, tell a maintainer |
 | `inputs_missing` | warn | a data column a strategy needs went empty | watch; while it lasts that strategy cannot signal on that coin |
 | `log_rollback` | warn | an earlier run died midway; its half-written lines were removed and the hour redone | nothing |
@@ -341,4 +362,9 @@ git commit -m "Universe for the new month" && git push
 - **Notifications of its own.** The only push message is GitHub's email about a failed run.
 - Known differences from live trading: a simulated market order fills at the bar's opening price although the
   run happens minutes later (the audit's "one bar late" test bounds the effect); the kill switch and the
-  Guardian act once an hour, not within seconds.
+  Guardian act once an hour, not within seconds; a simulated stop triggers when the hour's last-trade high or
+  low reaches the stop price and fills at the stop price moved by slippage (at the open on a gap), so a brief
+  spike in last-trade prices that the mark price never followed can stop a position out, and the same highs
+  and lows feed the ATR that sizes each stop. Whether a live stop would trigger there depends on the trigger
+  signal chosen for the order (open item in `docs/PROTOCOL.md`, found 2026-12-20). The weekly review checks
+  every stop-out against the mark price by hand until that is decided.

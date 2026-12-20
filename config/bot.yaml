@@ -16,9 +16,9 @@ champion: null
 
 # Up to two shadow books (challenger_1, challenger_2), same shape as champion.
 # WATCH LIST, paper only. This strategy passed every gate (also on Coinbase-listed coins only) but was refuted
-# as a champion: its profit cannot be told apart from luck. It trades here in a shadow book so that forward
-# results can settle it. Parameters are the ones the walk-forward chose for its last unseen quarter
-# (2026-04-01), so the sealed holdout was not used to pick them.
+# as a champion: its profit cannot be told apart from luck. It trades here in a shadow book to be watched:
+# paper results can take it off the list, never make it champion. Parameters are the ones the walk-forward
+# chose for its last unseen quarter (2026-04-01), so the sealed holdout was not used to pick them.
 challengers:
   - {strategy: desk.strategies.s_cross_weekend_follow_alts, params: {look: 48, thr: 0.0, stop_atr: 4.0, n_alt: 3}}
 # 2026-12-06, weekly review: desk.strategies.s_trend_quiet_grind {L: 336, q: 0.9, stop_atr: 7.0} was taken off
