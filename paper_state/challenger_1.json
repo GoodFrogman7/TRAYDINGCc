@@ -2,19 +2,60 @@
  "schema": 1,
  "book": "challenger_1",
  "started_bar": "2026-11-18T18:00:00+00:00",
- "updated_utc": "2026-12-20T12:13:26+00:00",
+ "updated_utc": "2026-12-21T12:12:49+00:00",
  "engine": {
-  "cash": 9846.6646313579,
-  "equity": 9846.6646313579,
-  "positions": {},
+  "cash": 9845.43277061453,
+  "equity": 9801.887616361882,
+  "positions": {
+   "PF_HYPEUSD": {
+    "symbol": "PF_HYPEUSD",
+    "side": 1,
+    "qty": 17.18383483587632,
+    "entry_price": 66.98496260262093,
+    "entry_time": "2026-12-20T22:00:00+00:00",
+    "stop": 64.07525120946843,
+    "stop0": 64.07525120946843,
+    "tp": null,
+    "risk_usd": 50.0,
+    "maker_entry": false,
+    "limit_entry": false,
+    "fees": 0.575529266925395,
+    "funding": -0.23506818521605544,
+    "bars_held": 14,
+    "last_price": 66.455,
+    "exit_pending": "",
+    "new": false,
+    "tag": ""
+   },
+   "PF_SOLUSD": {
+    "symbol": "PF_SOLUSD",
+    "side": 1,
+    "qty": 21.12217311660579,
+    "entry_price": 59.500436614163725,
+    "entry_time": "2026-12-20T22:00:00+00:00",
+    "stop": 57.13325593990388,
+    "stop0": 57.13325593990388,
+    "tp": null,
+    "risk_usd": 50.0,
+    "maker_entry": false,
+    "limit_entry": false,
+    "fees": 0.628389261338998,
+    "funding": 0.2630104003199215,
+    "bars_held": 14,
+    "last_price": 57.87,
+    "exit_pending": "",
+    "new": false,
+    "tag": ""
+   }
+  },
   "orders": {},
-  "day": 20807,
-  "day_start_equity": 9846.6646313579,
+  "day": 20808,
+  "day_start_equity": 9848.449320431446,
   "consec_losses": 0,
   "halted": false,
   "halt_reason": "",
   "halt_day": 20787,
-  "last_time": "2026-12-20T11:00:00+00:00",
+  "last_time": "2026-12-21T11:00:00+00:00",
   "n_trades": 10
  },
  "strategy": {
@@ -31,8 +72,8 @@
   "equity0": 10000.0
  },
  "log_bytes": {
-  "decisions": 9796,
+  "decisions": 11137,
   "ledger": 5841,
-  "equity": 56689
+  "equity": 58643
  }
 }
