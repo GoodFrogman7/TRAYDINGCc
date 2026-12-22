@@ -6,7 +6,9 @@ watch-list book"), the BTC-leg diagnosis, and a mark-price cross-check of every 
 It writes nothing. Rule A and Rule B come from the book's own ledger and equity file. The BTC leg and the
 cross-check fetch public Kraken Futures hourly candles (trade and mark); --offline skips both.
 The cross-check asks, for each ledger line closed by a stop: did Kraken's MARK price cross the stop in the
-exit bar as well? A stop that only the last-trade price reached is flagged (docs/PROTOCOL.md, open item
+exit bar as well? It compares hourly lows and highs, so it cannot say whether mark had crossed at the moment
+the last-trade price triggered the stop (on 2026-12-21 mark followed 35 minutes later): use one-minute candles
+for that. A stop that only the last-trade price reached is flagged (docs/PROTOCOL.md, open item
 "What triggers a stop"); it still counts in Rule A as booked.
 """
 from __future__ import annotations
@@ -130,7 +132,7 @@ def main() -> int:
                   f"-> {'same sign' if same else 'FLAG: the sign differs on mark closes'}")
 
     # ---------------------------------------------------------------- mark cross-check of stop-outs
-    print("\nStop-outs against Kraken's mark price (exit bar = the bar that opens at the ledger's exit_time)")
+    print("\nStop-outs against Kraken's mark price, hourly (exit bar = the bar that opens at the ledger's exit_time)")
     stops = led[led["reason"] == "stop"]
     if stops.empty:
         print("  no stop-outs")
@@ -144,7 +146,7 @@ def main() -> int:
         t_ext, m_ext = (tr["low"].iloc[0], mk["low"].iloc[0]) if long else (tr["high"].iloc[0], mk["high"].iloc[0])
         crossed_t = t_ext <= r.stop0 if long else t_ext >= r.stop0
         crossed_m = m_ext <= r.stop0 if long else m_ext >= r.stop0
-        note = "confirmed by mark" if crossed_m else "FLAG: last trade only, mark did not reach the stop"
+        note = "mark crossed it in the same hour" if crossed_m else "FLAG: last trade only, mark did not reach the stop"
         if not crossed_t:
             note = "CHECK: the trade candle does not reach the stop (the candle may have been revised)"
         print(f"  {r.symbol:<12} {'long ' if long else 'short'} bar {bar:%Y-%m-%d %H:%M}  stop {r.stop0:.6g}  "

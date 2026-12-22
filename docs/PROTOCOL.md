@@ -74,7 +74,16 @@ An independent review of the engine and harness ran before any strategy result e
   about half the hour's volume, and Coinbase rose about 1.4% inside the same minute, so this was probably a
   real sweep of the order book and not a data error (inferred from candles; individual trades not seen). It
   changed nothing in the paper book, which reads only BTC closes. No paper stop-out so far was caused by a
-  spike: see the mark cross-check in the weekly review. Before any new idea is audited, decide the convention
+  spike: see the mark cross-check in the weekly review. That check compares hourly lows, so it says whether
+  mark crossed the stop in the same hour, not at the moment of the trigger. First example of the difference,
+  2026-12-21 (public trades and one-minute candles fetched 2026-12-22T12:15-12:31Z): the SOL stop at 57.13326
+  was first reached at 17:21:06Z by about half a second of selling on Kraken's last-trade price (fills at 57.13
+  and 57.12, "assignment" prints at 57.11) while mark (57.155), index (57.17) and Coinbase (57.14) stayed
+  above it; all four went under the stop at 17:55-17:56Z and SOL traded 56.53 later that evening, so either
+  trigger gives a stop-out at about the same price (booked 57.114). The same day HYPE's lowest trade was
+  64.080 against a stop of 64.07525: half a cent decided between -$26.77 and a full loss of about $52. Stops
+  this close to the tape are decided by the trigger convention and by tick size (the simulated stops are not
+  valid ticks), which is one more reason to settle the convention before any re-run. Before any new idea is audited, decide the convention
   on venue grounds, before looking at how any backtest moves: which signal triggers a stop (last trade as now,
   or mark; Kraken's own description of its trigger signals has not been read, the host is not reachable from
   the research container), and what the fill is inside a spike. Then count such bars in the research data,

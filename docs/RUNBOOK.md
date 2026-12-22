@@ -16,11 +16,14 @@ that document was written, the list at the top of `desk/bot/paper.py` says how.
 | Try a strategy on the side | Add it under `challengers:` (at most two) |
 | Understand a red (failed) run | Find its code in "Alerts and what to do" |
 
-## Where it stands (2026-12-20)
-- **Paper record** as of the tick of 2026-12-20T12:13Z, before the entry of 2026-12-20T22:00Z: four weekend
-  signals, 10 trades, 3 winners, equity $9,846.66 from $10,000. Rule A is not due (10 of 20 ledger lines; the
-  earliest first check is the weekly review of 2027-01-17). Rule B is not breached (lowest hourly row
-  $9,846.66 against the $9,513 floor). The book has not yet traded XRP, the coin that made 31 of the 94
+## Where it stands (2026-12-22)
+- **Paper record** as of the tick of 2026-12-22T12:12Z: five weekend signals, 12 trades, 3 winners, 4
+  stop-outs, equity $9,768.01 from $10,000. Rule A is not due (12 of 20 ledger lines; the earliest first
+  check is the weekly review of 2027-01-17, and 2027-01-24 is about as likely). Rule B is not breached
+  (lowest hourly row $9,753.09 on 2026-12-21T18:00Z against the $9,513 floor). The Guardian's count of
+  losing trades in a row stands at 2: if a coin is stopped out on the weekend of 2026-12-27, the Guardian
+  closes the other open coins at the next hour's open and pauses the book until midnight UTC, after which
+  the count restarts at zero (the backtests ran with the same rule). The book has not yet traded XRP, the coin that made 31 of the 94
   like-for-like backtest trades and $702 of their $749 net profit (XRP is fourth in December's list; the book
   trades the first three after BTC and ETH).
 - **No champion.** Nothing earned it: see `research/results/leaderboard.md`. The champion book is empty.
@@ -238,7 +241,9 @@ archive the book, and re-admit the strategy only through a new audit.
 normal approximation; this is the figure for twenty fresh trades, before any paper trade). As of the tick of
 2026-12-20T12:13Z the first ten lines sum to -1,092.7 basis points. Resampling whole Sundays from the 94
 like-for-like backtest trades, the first check passes about 1 time in 4 if that backtest repeats and about 1
-time in 6 with no edge at all (estimates). The first check will therefore say little either way; a drop
+time in 6 with no edge at all (estimates). After the two losses of 2026-12-21 (12 lines, sum -1,715.4
+basis points; the next eight lines would have to average about +290) the same resampling gives about 1 time
+in 7 and 1 time in 11 (estimates). The first check will therefore say little either way; a drop
 still means drop. And one signal a week would need roughly 85 to 160 weekends (1.6 to 3 years) before
 its profit could be told from zero at the 5% level (estimate from $12 to $16 a weekend with a standard
 deviation of $92). So paper trading can only remove this strategy from the list. Nothing it does on paper
